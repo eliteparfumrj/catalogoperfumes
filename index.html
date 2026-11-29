@@ -378,6 +378,56 @@
     padding: 4px 9px;
     border-radius: 7px;
   }
+  .ig-cta-btn {
+    margin-top: 11px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: linear-gradient(135deg, #3D1F0E 0%, #241106 100%);
+    color: #F9EFEA;
+    border: 1px solid var(--bronze-border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(52, 26, 11, 0.14);
+    transition: all 0.18s ease;
+  }
+  .ig-cta-btn:hover {
+    background: linear-gradient(135deg, #8B5330 0%, #66391C 100%);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(52, 26, 11, 0.22);
+  }
+  .ig-toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--espresso-deep);
+    color: #F9EFEA;
+    border: 1px solid var(--bronze-soft);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(36, 17, 6, 0.35);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    text-align: center;
+    max-width: 92vw;
+  }
+  .ig-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
   footer {
     max-width: 1280px;
     margin: 40px auto 0;
@@ -400,7 +450,7 @@
     }
   }
   @media print {
-    .controls, .wa-header-bar { display: none; }
+    .controls, .wa-header-bar, .ig-cta-btn, .ig-toast { display: none; }
     body { background: #fff; }
     .card { break-inside: avoid; box-shadow: none; }
   }
@@ -421,9 +471,9 @@
       💳 <strong>Facilidade no pagamento</strong> &mdash; Desconto especial no <strong>Pix</strong> ou em até <strong>3x sem juros</strong> no cartão.
     </p>
     <div class="wa-header-bar">
-      <a class="wa-pill" href="https://instagram.com/eliteparfum.rj" target="_blank" rel="noopener">
+      <a class="wa-pill" href="https://ig.me/m/eliteparfum.rj" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-        <span>Instagram: @eliteparfum.rj</span>
+        <span>Pedir no Direct: @eliteparfum.rj</span>
       </a>
     </div>
   </div>
@@ -440,6 +490,8 @@
 </div>
 
 <div class="grid" id="productGrid"></div>
+
+<div id="igToast" class="ig-toast"></div>
 
 <footer>
   <strong>ELITE PARFUM</strong> &mdash; Perfumes Importados, Árabes, Nicho e Body Splash 100% Originais<br>
@@ -518,10 +570,38 @@ function renderGrid() {
             ${hasSavings ? `<div class="savings-line">Você economiza ${formatBRL(p.econ_rs)} no Pix</div>` : ''}
             <div class="signal-tag">Reserve com ${formatBRL(p.sinal)} no Pix (50% na entrega)</div>
           </div>
+          <a class="ig-cta-btn" href="https://ig.me/m/eliteparfum.rj" target="_blank" rel="noopener" onclick="handleIgOrder(event, '${p.marca.replace(/'/g, "\'")}', '${p.produto.replace(/'/g, "\'")}', ${p.venda_pix}, ${p.venda_cartao})">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
+            <span>Reservar no Instagram</span>
+          </a>
         </div>
       </div>
     `;
   }).join('');
+}
+
+function showIgToast(msg) {
+  const toast = document.getElementById('igToast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(window._igToastTimer);
+  window._igToastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+  }, 4200);
+}
+
+function handleIgOrder(e, marca, produto, pixVal, cardVal) {
+  const msg = `Olá, Elite Parfum! Tenho interesse no perfume ${marca} - ${produto} (${formatBRL(pixVal)} no Pix ou ${formatBRL(cardVal)} em até 3x sem juros). Gostaria de reservar!`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => {
+      showIgToast('Mensagem do perfume copiada! É só colar no Direct do Instagram.');
+    }).catch(() => {
+      showIgToast('Abrindo o Direct de @eliteparfum.rj...');
+    });
+  } else {
+    showIgToast('Abrindo o Direct de @eliteparfum.rj...');
+  }
 }
 
 document.getElementById('searchInput').addEventListener('input', (e) => {
